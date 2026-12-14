@@ -289,6 +289,41 @@ describe("MapPlugin", function () {
     });
     expect(result.map!.edges.length).to.equal(2);
   });
+  it("keeps a single support edge from a shared premise in strict mode", function () {
+    const result = app.run({
+      process: ["parse-input", "build-model", "build-map"],
+      selection: { statementSelectionMode: StatementSelectionMode.WITH_TITLE },
+      input: `
+===
+model:
+  mode: strict
+===
+
+<Argument A>
+  + <Argument B>
+
+<Argument A>
+
+(1) [Proposition P]
+----
+(2) conclusion
+
+<Argument B>
+
+(1) premise
+----
+(2) [Proposition P]
+`
+    });
+    const edges = result.map!.edges.filter(
+      (edge) =>
+        edge.from.title === "Proposition P" &&
+        edge.to.title === "Argument A" &&
+        edge.relationType === RelationType.SUPPORT
+    );
+    expect(edges).to.have.length(1);
+    expect(result.map!.edges).to.have.length(2);
+  });
   it("does not add redundant edges from equivalence classes", function () {
     let source = `
 ===
