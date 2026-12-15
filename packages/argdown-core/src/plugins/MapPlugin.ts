@@ -430,19 +430,20 @@ const addSupportEdgesFromEquivalences = (
     const ec = response.statements![conclusion.title!];
     const statementNode = statementNodesMap.get(conclusion.title ?? "");
     // 1)
-    if (
-      statementNode &&
-      !edgeExists(edges, argumentNode, statementNode, RelationType.SUPPORT)
-    ) {
-      edges.push({
-        type: ArgdownTypes.MAP_EDGE,
-        relationType: RelationType.SUPPORT,
-        from: argumentNode,
-        to: statementNode,
-        fromEquivalenceClass: ec,
-        toEquivalenceClass: ec,
-        id: "e" + (edges.length + 1)
-      });
+    if (statementNode) {
+      if (
+        !edgeExists(edges, argumentNode, statementNode, RelationType.SUPPORT)
+      ) {
+        edges.push({
+          type: ArgdownTypes.MAP_EDGE,
+          relationType: RelationType.SUPPORT,
+          from: argumentNode,
+          to: statementNode,
+          fromEquivalenceClass: ec,
+          toEquivalenceClass: ec,
+          id: "e" + (edges.length + 1)
+        });
+      }
       continue;
     }
     // 2)

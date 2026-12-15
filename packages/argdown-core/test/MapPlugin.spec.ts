@@ -289,6 +289,51 @@ describe("MapPlugin", function () {
     });
     expect(result.map!.edges.length).to.equal(2);
   });
+  for (const transformArgumentRelations of [undefined, false]) {
+    it(`stops at an explicitly supported visible conclusion (transformArgumentRelations: ${transformArgumentRelations ?? "default"})`, function () {
+      const result = app.run({
+        process: ["parse-input", "build-model", "build-map"],
+        selection: {
+          statementSelectionMode: StatementSelectionMode.WITH_TITLE
+        },
+        model:
+          transformArgumentRelations === false
+            ? { transformArgumentRelations }
+            : {},
+        input: `
+===
+model:
+
+===
+
+<Argument B>
+  +> [Proposition P]
+
+<Argument A>
+
+(1) [Proposition P]
+----
+(2) conclusion
+
+<Argument B>
+
+(1) premise
+----
+(2) [Proposition P]
+`
+      });
+      expect(result.parserErrors).to.be.empty;
+      const { nodes, edges } = result.map!;
+      expect(
+        edges.map((edge) => [edge.from.title, edge.to.title, edge.relationType])
+      ).to.have.deep.members([
+        ["Argument B", "Proposition P", RelationType.SUPPORT],
+        ["Proposition P", "Argument A", RelationType.SUPPORT]
+      ]);
+      const nodeIds = new Set(nodes.map((node) => node.id));
+      expect(edges.some((edge) => nodeIds.has(edge.id))).to.be.false;
+    });
+  }
   it("keeps a single support edge from a shared premise in strict mode", function () {
     const result = app.run({
       process: ["parse-input", "build-model", "build-map"],
